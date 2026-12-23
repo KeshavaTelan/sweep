@@ -1,0 +1,51 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  RUSTFLAGS: -C target-feature=+crt-static # no Visual C++ runtime needed on users' PCs
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Check version details
+        shell: pwsh
+        run: |
+          $want = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $v = (Get-Item target/release/sweep.exe).VersionInfo
+          if ($v.ProductName -ne 'Sweep' -or $v.ProductVersion -ne $want) { throw "Wrong version details: $($v.ProductName) $($v.ProductVersion)" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$want") { throw "Tag $env:GITHUB_REF_NAME does not match Cargo.toml $want" }
+          (Get-FileHash target/release/sweep.exe).Hash.ToLower() + '  sweep.exe' | Set-Content target/release/sweep.exe.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sweep
+          path: |
+            target/release/sweep.exe
+            target/release/sweep.exe.sha256
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sweep
+      - run: gh release create "$GITHUB_REF_NAME" sweep.exe sweep.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "Sweep $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,21 @@
+[package]
+name = "sweep"
+version = "0.1.0"
+edition = "2024"
+description = "A careful Windows cleaner"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "accesskit"] }
+sysinfo = { version = "0.40.5", default-features = false, features = ["system", "disk"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56.0"
+
+[build-dependencies]
+winresource = "0.1.34"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# Unwinding stays on: Windows Update services are restarted by a destructor.
