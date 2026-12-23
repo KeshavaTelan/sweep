@@ -124,7 +124,8 @@ with Rust's bundled linker, and is configured in `E:\rust-toolchain\cargo\config
 `USERPROFILE` and `CARGO_HOME` at a fake profile first, and do not run it as administrator: Windows folders and the Recycle Bin are still the real ones.
 
 Tested on 2026-12-23: all 10 unit tests; a clean through the UI on a fake profile; drive search; light and dark themes.
-**Not tested:** anything that needs administrator, the Tools buttons, deleting project folders through the UI, and the GitHub workflow.
+**Not tested:** anything that needs administrator, the Tools buttons, deleting project folders through the UI, and publishing a release from a tag.
+The GitHub workflow's test and build steps passed on 2026-12-23.
 
 Measured: 5.7 MB exe, about 60 MB private memory, close to 0% processor when idle.
 
@@ -145,7 +146,7 @@ and "Sweep" as the product name in the exe. Add their required attribution to th
 - [x] License, README and GitHub workflow written
 - [x] First commit made locally
 - [x] Create the public GitHub repository `KeshavaTelan/sweep`
-- [ ] Push, and check that the workflow passes
+- [x] Push, and check that the workflow passes
 - [ ] Publish `v0.1.0`
 - [ ] Apply at https://signpath.org/apply
 - [ ] Add signing to the workflow once approved
